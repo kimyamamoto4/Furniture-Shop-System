@@ -1,0 +1,193 @@
+<?php
+// Registration page — matches login.php style
+?>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Register — Romero Furniture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #f5f5f5, #e6e6e6);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 0;
+    }
+
+    .auth-card {
+      border-radius: 1.5rem;
+      box-shadow: 0 20px 80px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      background: #fff;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .auth-left {
+      background: linear-gradient(135deg, #7a4b24, #b77b50);
+      color: #fff;
+      padding: 5.5rem 4rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .auth-left h2 {
+      font-weight: 800;
+      font-size: 2.6rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-left p {
+      opacity: 0.95;
+      margin-top: 0.6rem;
+      font-size: 1.05rem;
+    }
+
+    .auth-right {
+      padding: 4.5rem 4rem;
+    }
+
+    .form-control {
+      border-radius: 1rem;
+      padding: 1.2rem 1.2rem;
+      border: 1px solid #eee;
+      font-size: 1.02rem;
+    }
+
+    .btn-brown {
+      background: linear-gradient(135deg, #7a4b24, #b77b50);
+      border: none;
+      border-radius: 1rem;
+      font-weight: 700;
+      padding: 1.15rem 1.25rem;
+      transition: all 0.25s ease;
+      color: #fff;
+      font-size: 1.05rem;
+    }
+
+    .btn-brown:hover {
+      background: linear-gradient(135deg, #b77b50, #7a4b24);
+      transform: translateY(-3px);
+    }
+
+    .left-features li {
+      margin-bottom: 1.2rem;
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .left-features li svg {
+      vertical-align: -4px;
+      margin-right: 0.8rem;
+      color: rgba(255,255,255,0.95);
+    }
+
+    .left-features .bi {
+      vertical-align: -4px;
+      margin-right: 0.8rem;
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.95);
+    }
+
+    .input-group-text svg {
+      color: #7a4b24;
+    }
+
+    .input-group-text .bi {
+      font-size: 1.1rem;
+      color: #7a4b24;
+      vertical-align: middle;
+    }
+
+    .input-group-text {
+      border-radius: 1rem 0 0 1rem;
+      border: 1px solid #eee;
+      background: #fff;
+      padding: 0.9rem 1rem;
+    }
+
+    a {
+      color: #7a4b24;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-10">
+        <div class="row g-0 auth-card">
+          <!-- Left panel -->
+          <div class="col-md-6 auth-left">
+            <h2>Romero Furniture</h2>
+            <p class="lead">Create an account to order furniture</p>
+            <ul class="list-unstyled left-features mt-4">
+              <li class="mb-3"><i class="bi bi-box-seam" aria-hidden="true" style="margin-right:.55rem;color:rgba(255,255,255,0.95)"></i> Browse our catalog and featured collections</li>
+              <li class="mb-3"><i class="bi bi-person-plus" aria-hidden="true" style="margin-right:.55rem;color:rgba(255,255,255,0.95)"></i> Create an account for faster checkout</li>
+            </ul>
+          </div>
+          <!-- Right panel -->
+          <div class="col-md-6 auth-right">
+            <h3 class="fw-bold mb-2">Create Account</h3>
+            <p class="text-muted mb-4">Fill in your details to get started</p>
+            <form action="register.php" method="post">
+              <div class="row">
+                <div class="col-12 mb-3">
+                  <label for="fullname" class="form-label">Full Name</label>
+                  <input id="fullname" name="fullname" type="text" class="form-control" placeholder="John Doe" required>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <div class="input-group">
+                    <span class="input-group-text" id="email-addon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+                    <input id="email" name="email" type="email" class="form-control" placeholder="Enter email" aria-describedby="email-addon" required>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="phone" class="form-label">Phone</label>
+                  <div class="input-group">
+                    <span class="input-group-text" id="phone-addon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
+                    <input id="phone" name="phone" type="text" class="form-control" placeholder="0917xxxxxxx" aria-describedby="phone-addon">
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="password" class="form-label">Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text" id="password-addon" aria-hidden="true"><i class="bi bi-lock"></i></span>
+                    <input id="password" name="password" type="password" class="form-control" placeholder="Create password" aria-describedby="password-addon" required>
+                  </div>
+                </div>
+                <div class="col-12 mb-3">
+                  <label for="password2" class="form-label">Confirm Password</label>
+                  <div class="input-group">
+                    <span class="input-group-text" id="password2-addon" aria-hidden="true"><i class="bi bi-lock-fill"></i></span>
+                    <input id="password2" name="password2" type="password" class="form-control" placeholder="Confirm password" aria-describedby="password2-addon" required>
+                  </div>
+                </div>
+              </div>
+              <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-brown btn-lg">Create Account</button>
+              </div>
+            </form>
+            <p class="small text-muted">Already have an account? <a href="login.php">Sign in here</a></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
