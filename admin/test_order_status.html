@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Order Status Update</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; max-width: 800px; margin: 0 auto; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; padding: 10px; margin: 10px 0; border-radius: 3px; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; margin: 10px 0; border-radius: 3px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; border: none; border-radius: 3px; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        pre { background: #f4f4f4; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        input, select { padding: 8px; margin: 5px 0; width: 100%; box-sizing: border-box; }
+    </style>
+</head>
+<body>
+    <h1>🧪 Order Status Update Test</h1>
+    <p>This page tests if the order status update endpoints are working correctly with the database.</p>
+
+    <!-- Test 1: Check Database Connection -->
+    <div class="test-section">
+        <h2>Test 1: Database Connection</h2>
+        <button class="btn-primary" onclick="testDatabase()">Test Connection</button>
+        <div id="db-result"></div>
+    </div>
+
+    <!-- Test 2: List Orders -->
+    <div class="test-section">
+        <h2>Test 2: Fetch Orders</h2>
+        <button class="btn-primary" onclick="fetchOrders()">Fetch All Orders</button>
+        <div id="orders-result"></div>
+    </div>
+
+    <!-- Test 3: Update Order Status -->
+    <div class="test-section">
+        <h2>Test 3: Update Order Status</h2>
+        <label>Order ID:</label>
+        <input type="text" id="order_id" placeholder="Enter order ID">
+        
+        <label>New Status:</label>
+        <select id="new_status">
+            <option value="pending">Pending</option>
+            <option value="processing">Processing</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="shipped">Shipped</option>
+            <option value="delivered">Delivered</option>
+            <option value="cancelled">Cancelled</option>
+        </select>
+        
+        <button class="btn-success" onclick="updateStatus()">Update Status</button>
+        <div id="update-result"></div>
+    </div>
+
+    <!-- Test 4: Get Order Balance -->
+    <div class="test-section">
+        <h2>Test 4: Get Order Balance</h2>
+        <label>Order ID:</label>
+        <input type="text" id="balance_order_id" placeholder="Enter order ID">
+        
+        <button class="btn-primary" onclick="getBalance()">Get Balance</button>
+        <div id="balance-result"></div>
+    </div>
+
+    <script>
+        function showResult(elementId, message, isSuccess) {
+            const el = document.getElementById(elementId);
+            el.innerHTML = `<div class="${isSuccess ? 'success' : 'error'}">${message}</div>`;
+        }
+
+        function testDatabase() {
+            showResult('db-result', 'Testing...', true);
+            
+            fetch('test_db_connection.php')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        showResult('db-result', 
+                            `✅ Database Connected!<br>
+                            Database: ${data.database}<br>
+                            Orders: ${data.orders_count}<br>
+                            Products: ${data.products_count}`, 
+                            true);
+                    } else {
+                        showResult('db-result', '❌ ' + data.message, false);
+                    }
+                })
+                .catch(err => showResult('db-result', '❌ Network Error: ' + err, false));
+        }
+
+        function fetchOrders() {
+            showResult('orders-result', 'Fetching...', true);
+            
+            fetch('get_all_orders.php')
+                .then(r => r.json())
+                .then(data => {
+                    if (data.success) {
+                        let html = `✅ Found ${data.orders.length} orders:<br><pre>`;
+                        data.orders.forEach(order => {
+                            html += `ID: ${order.id} | Status: ${order.status} | Amount: ₱${order.total_amount}\n`;
+                        });
+                        html += '</pre>';
+                        showResult('orders-result', html, true);
+                    } else {
+                        showResult('orders-result', '❌ ' + data.message, false);
+                    }
+                })
+                .catch(err => showResult('orders-result', '❌ Error: ' + err, false));
+        }
+
+        function updateStatus() {
+            const orderId = document.getElementById('order_id').value;
+            const status = document.getElementById('new_status').value;
+            
+            if (!orderId) {
+                showResult('update-result', '❌ Please enter an order ID', false);
+                return;
+            }
+            
+            showResult('update-result', 'Updating...', true);
+            
+            const formData = new FormData();
+            formData.append('order_id', orderId);
+            formData.append('status', status);
+            
+            fetch('update_order_status.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showResult('update-result', 
+                        `✅ ${data.message}<br>
+                        Order: ${data.order_id}<br>
+                        New Status: ${data.status}`, 
+                        true);
+                } else {
+                    showResult('update-result', '❌ ' + data.message, false);
+                }
+            })
+            .catch(err => showResult('update-result', '❌ Error: ' + err, false));
+        }
+
+        function getBalance() {
+            const orderId = document.getElementById('balance_order_id').value;
+            
+            if (!orderId) {
+                showResult('balance-result', '❌ Please enter an order ID', false);
+                return;
+            }
+            
+            showResult('balance-result', 'Fetching...', true);
+            
+            const formData = new FormData();
+            formData.append('order_id', orderId);
+            
+            fetch('get_order_balance.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    showResult('balance-result', 
+                        `✅ Order Balance:<br>
+                        Total: ₱${data.total_amount.toFixed(2)}<br>
+                        Paid: ₱${data.amount_paid.toFixed(2)}<br>
+                        Balance: ₱${data.balance.toFixed(2)}`, 
+                        true);
+                } else {
+                    showResult('balance-result', '❌ ' + data.message, false);
+                }
+            })
+            .catch(err => showResult('balance-result', '❌ Error: ' + err, false));
+        }
+    </script>
+</body>
+</html>

@@ -1,5 +1,70 @@
 <?php
 // Modern login page
+session_start();
+
+// If already logged in, send to the appropriate dashboard based on role
+if (!empty($_SESSION['user_id'])) {
+  if (!empty($_SESSION['role']) && in_array($_SESSION['role'], ['admin', 'staff'])) {
+    header('Location: admin/dashboard.php');
+  } else {
+    header('Location: users/dashboard.php');
+  }
+  exit;
+}
+
+// include database connection
+require_once __DIR__ . '/config/database.php';
+
+$errors = [];
+// handle POSTed credentials
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  $email = trim($_POST['email'] ?? '');
+  $password = $_POST['password'] ?? '';
+
+  if ($email === '' || $password === '') {
+    $errors[] = 'Email and password are required.';
+  } else {
+    try {
+      $stmt = $pdo->prepare('SELECT id, username, email, password, role, first_name, last_name FROM users WHERE email = :email LIMIT 1');
+      $stmt->execute(['email' => $email]);
+      $user = $stmt->fetch();
+
+      if ($user && password_verify($password, $user['password'])) {
+        // Authentication success. Store minimal session data including role
+        $_SESSION['user_id'] = $user['id'];
+        $_SESSION['username'] = $user['username'];
+        $_SESSION['email'] = $user['email'];
+        $_SESSION['role'] = $user['role'] ?? 'user';
+        // store names for personalization if available
+        $_SESSION['first_name'] = $user['first_name'] ?? '';
+        $_SESSION['last_name'] = $user['last_name'] ?? '';
+
+        // Redirect based on role
+        if (in_array($_SESSION['role'], ['admin', 'staff'])) {
+            header('Location: admin/dashboard.php');
+        } else {
+            header('Location: users/dashboard.php');
+        }
+        exit;
+      } else {
+        $errors[] = 'Invalid email or password.';
+      }
+    } catch (Exception $e) {
+      $errors[] = 'Login failed: ' . $e->getMessage();
+    }
+  }
+}
+
+// show optional flash messages from query params or session
+$flash = '';
+if (!empty($_GET['msg']) && $_GET['msg'] === 'logged_out') {
+  $flash = 'You have been logged out.';
+}
+if (!empty($_SESSION['flash_success'])) {
+  $flash = $_SESSION['flash_success'];
+  unset($_SESSION['flash_success']);
+}
+
 ?>
 <!doctype html>
 <html lang="en">
@@ -133,6 +198,14 @@
           </div>
           <!-- Right panel -->
           <div class="col-md-6 auth-right">
+            <?php if (!empty($flash)): ?>
+              <div class="alert alert-success" role="alert"><?php echo htmlspecialchars($flash); ?></div>
+            <?php endif; ?>
+            <?php if (!empty($errors)): ?>
+              <?php foreach ($errors as $err): ?>
+                <div class="alert alert-danger" role="alert"><?php echo htmlspecialchars($err); ?></div>
+              <?php endforeach; ?>
+            <?php endif; ?>
             <h3 class="fw-bold mb-2">Welcome Back</h3>
             <p class="text-muted mb-4">Sign in to continue</p>
             <p class="text-muted mb-4">Sign in to place orders and view order history</p>
@@ -149,6 +222,9 @@
                 <div class="input-group">
                   <span class="input-group-text" id="password-addon" aria-hidden="true"><i class="bi bi-lock"></i></span>
                   <input id="password" name="password" type="password" class="form-control" placeholder="Enter password" aria-describedby="password-addon" required>
+                </div>
+                <div class="text-end mt-2">
+                  <a href="forgot_password.php" class="small">Forgot Password?</a>
                 </div>
               </div>
               <div class="d-grid mb-3">

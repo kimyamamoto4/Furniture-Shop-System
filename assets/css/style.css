@@ -226,14 +226,7 @@ a:hover { text-decoration: underline; }
   position:relative;
   padding-left:1rem;
 }
-.section h2:before{
-  content:'';
-  position:absolute;
-  left:0;top:6px;
-  width:6px;height:36px;
-  background:linear-gradient(180deg,var(--accent),var(--accent-2));
-  border-radius:4px;
-}
+/* removed decorative small heading bar to avoid long vertical accents */
 
 @media (max-width:800px){
   .section{padding:1.6rem 1rem;margin:1rem 0}
@@ -248,25 +241,36 @@ a:hover { text-decoration: underline; }
   box-shadow: 0 10px 30px rgba(20,20,20,0.04);
   position: relative;
   overflow: visible;
+  /* make room at bottom so inner cards and their shadows don't visually overflow the rounded container */
+  padding-bottom: 3.5rem;
 }
 
-.section-inner:before{
-  /* left vertical accent bar, color comes from the section's --accent */
-  content: '';
-  position: absolute;
-  left: 12px;
-  top: 12px;
-  bottom: 12px;
-  width: 6px;
-  border-radius: 6px;
-  background: var(--accent, rgba(107,79,46,0.9));
-}
+/* removed long left vertical accent bar to fix visual bug */
 
 /* Small adjustment so the inner heading doesn't overlap the accent */
 .section-inner h2{padding-left:1rem}
 
 /* Ensure about-banner uses transparent background inside section-inner */
 .section-inner .about-banner{background:transparent;padding:0;border-left:0}
+
+/* Ensure the about section inside section-inner does not create a full-height left border
+   (some rules later in the file set a per-section border that would otherwise apply). */
+.section-inner #about .about-banner,
+.section-inner .about-banner {
+  border-left: 0 !important;
+  padding-left: 1rem;
+}
+
+/* Make about list markers subtle (avoid tall blue line made by large left borders combined with markers) */
+#about ul li::marker{ color: var(--muted); }
+
+/* Make sure cards are visually contained inside the section: give them internal margin and prevent
+   them from visually overlapping the rounded parent border. */
+.section-inner .row > .col-md-6,
+.section-inner .row > .col-lg-4 {
+  padding-bottom: 1.25rem;
+}
+.section-inner .card{margin-bottom:0}
 
 /* User-provided themed section styles */
 .section {
@@ -338,3 +342,48 @@ a:hover { text-decoration: underline; }
 
 /* utility */
 .alt{background:#fafafa}
+
+/* User dashboard / sidebar styles */
+.user-dashboard{
+  display:flex;gap:1.5rem;align-items:flex-start;padding:2.5rem 1.5rem;max-width:1200px;margin:1.5rem auto;
+}
+.ud-sidebar{
+  width:260px;background:#fff;border-radius:12px;padding:1.25rem;border:1px solid rgba(0,0,0,0.04);box-shadow:0 10px 30px rgba(20,20,20,0.04);position:sticky;top:90px;height:calc(100vh - 120px);overflow:auto}
+.ud-sidebar .user-profile{display:flex;align-items:center;gap:0.85rem;margin-bottom:1rem}
+.ud-sidebar .user-profile img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,0,0,0.04)}
+.ud-sidebar h4{margin:0;font-size:1.02rem}
+.ud-sidebar p{margin:0;font-size:0.85rem;color:var(--muted)}
+.ud-nav{margin-top:1rem;padding-top:0.5rem;border-top:1px dashed rgba(0,0,0,0.04)}
+.ud-nav a{display:flex;align-items:center;gap:.75rem;padding:.6rem .6rem;border-radius:8px;color:var(--text);margin-bottom:.35rem;font-weight:600}
+.ud-nav a .bi{font-size:1.05rem;color:var(--accent)}
+.ud-nav a:hover{background:rgba(107,79,46,0.04);transform:none}
+.ud-nav a.active{background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff}
+.ud-nav a.active .bi{color:#fff}
+.ud-content{flex:1}
+.ud-hero{background:#fff;padding:1.5rem;border-radius:12px;border:1px solid rgba(0,0,0,0.04);box-shadow:0 10px 30px rgba(20,20,20,0.04)}
+.ud-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-top:1rem}
+.ud-card{background:linear-gradient(180deg,#fff,#fbfaf8);padding:1rem;border-radius:12px;border:1px solid rgba(0,0,0,0.04);display:flex;flex-direction:column;gap:.6rem}
+.ud-card h3{margin:0;font-size:1.02rem}
+.ud-card p{margin:0;color:var(--muted)}
+.ud-actions{margin-top:1rem;display:flex;gap:.6rem;flex-wrap:wrap}
+.ud-actions a.btn{padding:.5rem .8rem;border-radius:8px}
+
+/* Modern chart legend chips */
+.chart-legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.legend-chip{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid rgba(0,0,0,0.04);box-shadow:0 6px 18px rgba(16,24,40,0.04);font-weight:600}
+.legend-swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
+
+/* Reduce padding on dashboard small cards for a modern compact look */
+.card-stub{padding:14px;border-radius:12px}
+
+@media (max-width:900px){
+  .user-dashboard{flex-direction:column;padding:1rem}
+  .ud-sidebar{width:100%;height:auto;position:relative;top:auto}
+}
+
+/* Category toolbar: make the active category look gray */
+.cat-btn.btn-secondary, .cat-btn.active {
+  background-color: #e9ecef; /* light gray */
+  color: #333 !important;
+  border-color: #d6d8db !important;
+}

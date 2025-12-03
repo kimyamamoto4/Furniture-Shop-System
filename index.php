@@ -12,24 +12,38 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
   <link href="assets/css/style.css" rel="stylesheet">
+  <style>
+    /* Ensure header brand stays left and nav/buttons align right */
+    .site-header .container { display:flex; align-items:center; justify-content:space-between; }
+    .site-header .navbar-brand { display:flex; align-items:center; gap:10px; }
+    .site-header .navbar-nav { margin-left:auto; }
+    /* Make hero image responsive and keep it visually prominent */
+    .hero-media img { max-width:100%; height:auto; display:block; }
+  </style>
+  
 </head>
 <body>
 <header class="site-header navbar navbar-expand-lg navbar-dark">
-  <div class="container">
-    <a class="navbar-brand d-flex align-items-center" href="index.php">
+  <div class="container-fluid px-4 d-flex align-items-center">
+    <a class="navbar-brand d-flex align-items-center" href="index.php" style="margin-right:1rem;">
       <img src="assets/images/logo.png" alt="Romero Furniture Shop logo" style="height:40px;">
       <span class="logo-text ms-2">Romero Furniture</span>
     </a>
+
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
       <i class="bi bi-list" style="font-size:1.25rem;color:#fff"></i>
     </button>
-    <div class="collapse navbar-collapse" id="mainNav">
-      <ul class="navbar-nav ms-auto align-items-lg-center">
+
+    <div class="collapse navbar-collapse justify-content-center" id="mainNav">
+      <ul class="navbar-nav align-items-lg-center">
         <li class="nav-item"><a class="nav-link text-white" href="#products">Products</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="#about">About</a></li>
         <li class="nav-item"><a class="nav-link text-white" href="#contact">Contact</a></li>
-        <li class="nav-item"><a class="btn btn-outline-light ms-lg-3" href="login.php">Login / Register</a></li>
       </ul>
+    </div>
+
+    <div class="d-flex align-items-center ms-auto">
+      <a class="btn btn-outline-light" href="login.php">Login / Register</a>
     </div>
   </div>
 </header>
@@ -45,49 +59,82 @@
           <a class="btn ghost" href="#about">Learn More</a>
         </div>
         <div class="col-lg-6 hero-media text-lg-end">
-          <img src="assets/images/hero-placeholder.jpg" alt="Wooden chair and table">
+          <div class="hero-image-wrap" style="border-radius:12px;overflow:hidden;display:inline-block;box-shadow:0 8px 24px rgba(16,24,40,0.08)">
+            <img src="assets/images/bed.jpg" alt="Wooden chair and table" style="width:100%;height:420px;object-fit:cover;display:block">
+          </div>
         </div>
+
+        <style>
+        /* responsive hero image height caps */
+        @media (max-width: 991px) { .hero-image-wrap img { height:320px !important; } }
+        @media (max-width: 575px) { .hero-image-wrap img { height:200px !important; } }
+        </style>
       </div>
     </div>
   </section>
 
   <section id="products" class="section">
-    <h2>Featured Products</h2>
-    <div class="row g-4 justify-content-center">
+    <div class="section-inner">
+      <h2>Featured Products</h2>
+      <div class="row g-4 justify-content-center">
+      <?php
+        // Load products from database
+        require_once __DIR__ . '/config/database.php';
+        $products = [];
+        try {
+            $stmt = $pdo->query("SELECT id, title, category, price, filename, stock 
+                                FROM products 
+                                WHERE status = 'active' AND stock > 0
+                                ORDER BY created_at DESC 
+                                LIMIT 6");
+            $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Exception $e) {
+            error_log("Error loading products: " . $e->getMessage());
+        }
+
+    if (empty($products)){
+      ?>
+      <div class="col-12 text-center">
+        <p class="text-muted">No products available at the moment. Please check back later!</p>
+      </div>
+      <?php } else {
+      foreach ($products as $p){
+        $title = htmlspecialchars($p['title'] ?? 'Product');
+        $price = number_format(floatval($p['price'] ?? 0), 2);
+        $fn = trim(strval($p['filename'] ?? ''));
+        
+        // Build image path
+        $img = 'assets/images/hero-placeholder.jpg';
+        if ($fn !== '') {
+            // Check if file exists in assets/images
+            if (file_exists(__DIR__ . '/assets/images/' . $fn)) {
+                $img = 'assets/images/' . rawurlencode($fn);
+            }
+        }
+      ?>
       <div class="col-md-6 col-lg-4">
         <div class="card h-100">
-          <img src="assets/images/product-1.jpg" class="card-img-top" alt="Product 1">
-          <div class="card-body">
-            <h3>Oak Dining Table</h3>
-            <p class="price">₱899</p>
+          <div style="border-radius:8px;height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden">
+            <img src="<?php echo htmlspecialchars($img); ?>" alt="<?php echo $title; ?>" style="width:100%;height:180px;object-fit:cover;display:block">
+          </div>
+          <div class="card-body text-center">
+            <h3><?php echo $title; ?></h3>
+            <p class="price">₱<?php echo $price; ?></p>
           </div>
         </div>
       </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="card h-100">
-          <img src="assets/images/product-2.jpg" class="card-img-top" alt="Product 2">
-          <div class="card-body">
-            <h3>Minimal Sofa</h3>
-            <p class="price">₱1,299</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-4">
-        <div class="card h-100">
-          <img src="assets/images/product-3.jpg" class="card-img-top" alt="Product 3">
-          <div class="card-body">
-            <h3>Accent Chair</h3>
-            <p class="price">₱249</p>
-          </div>
-        </div>
+      <?php    }
+        }
+      ?>
       </div>
     </div>
   </section>
 
   <section id="about" class="section alt">
-    <h2>About Romero Furniture</h2>
-    <p class="text-center">We design and craft furniture with care. Each piece is finished by hand and inspected for durability and comfort.</p>
-    <div class="about-banner">
+    <div class="section-inner">
+      <h2>About Romero Furniture</h2>
+      <p class="text-center">We design and craft furniture with care. Each piece is finished by hand and inspected for durability and comfort.</p>
+      <div class="about-banner">
       <p><i class="bi bi-geo-alt"></i><strong>Address:</strong> Molino - Paliparan Road, Brgy. Paliparan 3, Dasmariñas, Cavite</p>
       <p><i class="bi bi-tools"></i><strong>We accept made-to-order furniture:</strong></p>
       <ul>
@@ -98,17 +145,20 @@
         <li>Sala Set</li>
         <li>Door Jamb, Railing, and more</li>
       </ul>
+      </div>
     </div>
   </section>
 
   <section id="contact" class="section">
-    <h2>Contact</h2>
-    <div class="contact-details text-center">
+    <div class="section-inner">
+      <h2>Contact</h2>
+      <div class="contact-details text-center">
       <p><i class="bi bi-envelope"></i>Email: <a href="mailto:info@romerofurniture.example">info@romerofurniture.example</a></p>
       <p><i class="bi bi-person"></i>Contact: Jerry Romero</p>
       <p><i class="bi bi-phone"></i>Mobile: <a href="tel:09554560382">0955 456 0382</a></p>
       <p><i class="bi bi-telephone"></i>Telephone: <a href="tel:0464047125">(046) 404-7125</a></p>
       <p><i class="bi bi-facebook"></i>Facebook: <a href="https://www.facebook.com/romerosashfurniture" target="_blank">facebook.com/romerosashfurniture</a></p>
+      </div>
     </div>
   </section>
 </main>
@@ -118,6 +168,5 @@
   <p><small>Crafted with care</small></p>
 </footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="assets/js/main.js"></script>
 </body>
 </html>

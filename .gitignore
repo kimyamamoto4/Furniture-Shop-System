@@ -1,0 +1,97 @@
+# Operating System Files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# IDE and Editor Files
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# Composer
+/vendor/
+composer.lock
+
+# Node modules (if any)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment and Configuration Files
+.env
+.env.local
+.env.*.local
+config/database.php
+
+# User Uploaded Files
+assets/images/proofs/*
+!assets/images/proofs/.gitkeep
+assets/images/*.jpg
+assets/images/*.jpeg
+assets/images/*.png
+assets/images/*.gif
+assets/images/*.webp
+# Keep logo and default images
+!assets/images/logo.png
+!assets/images/default-*.png
+
+# Logs
+*.log
+logs/
+error_log
+php_error.log
+
+# Temporary Files
+tmp/
+temp/
+cache/
+
+# Backup Files
+*.bak
+*.backup
+*.old
+*.sql~
+*_backup.php
+orders_backup.php
+
+# Database Dumps (exclude large SQL files, keep schema)
+*.sql
+!scripts/create_database.sql
+
+# Documentation that's WIP
+*_FIX.md
+*_GUIDE.md
+*_SUMMARY.md
+CUSTOM_REQUEST_PAYMENT_STATUS.md
+CUSTOMER_PAYMENTS_FIX.md
+DATABASE_MIGRATION_SUMMARY.md
+ORDER_STATUS_COMPLETE_FIX.md
+ORDER_STATUS_FIX.md
+CLEANUP_GUIDE.md
+
+# JSON data files (user data should not be in repo)
+users/data/*.json
+!users/data/.gitkeep
+
+# Test files
+test_*.php
+*_test.html
+
+# PHPMyAdmin exports
+*_phpmyadmin.sql
+
+# Windows/Laragon specific
+.htaccess.bak
+php.ini
+
+# Mac specific
+.localized

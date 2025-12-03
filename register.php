@@ -1,5 +1,115 @@
 <?php
 // Registration page — matches login.php style
+
+// Start session to store temporary messages if needed
+session_start();
+
+// Include database connection
+require_once __DIR__ . '/config/database.php';
+
+// Initialize variables for form values and errors
+$errors = [];
+$fullname = '';
+$email = '';
+$phone = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+  // Collect and trim inputs
+  $fullname = trim($_POST['fullname'] ?? '');
+  $email = trim($_POST['email'] ?? '');
+  $phone = trim($_POST['phone'] ?? '');
+  $password = $_POST['password'] ?? '';
+  $password2 = $_POST['password2'] ?? '';
+
+  // Basic validation
+  if ($fullname === '') {
+    $errors[] = 'Full name is required.';
+  }
+
+  if ($email === '') {
+    $errors[] = 'Email is required.';
+  } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    $errors[] = 'Invalid email address.';
+  }
+
+  if ($password === '') {
+    $errors[] = 'Password is required.';
+  } elseif (strlen($password) < 6) {
+    $errors[] = 'Password must be at least 6 characters.';
+  }
+
+  if ($password !== $password2) {
+    $errors[] = 'Passwords do not match.';
+  }
+
+  // If no validation errors, proceed to check uniqueness and insert
+  if (empty($errors)) {
+    try {
+      // Derive a username from full name + random number to ensure uniqueness
+      $baseUsername = preg_replace('/[^a-z0-9]+/i', '', strtolower(strtok($fullname, ' ')));
+      if ($baseUsername === '') {
+        $baseUsername = 'user';
+      }
+
+      // Ensure username/email are unique
+      $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM users WHERE email = :email');
+      $stmt->execute(['email' => $email]);
+      $row = $stmt->fetch();
+      if ($row && $row['cnt'] > 0) {
+        $errors[] = 'An account with this email already exists.';
+      }
+
+      // Try candidate usernames until an unused one is found
+      $username = $baseUsername;
+      $i = 0;
+      while (true) {
+        $stmt = $pdo->prepare('SELECT COUNT(*) AS cnt FROM users WHERE username = :username');
+        $stmt->execute(['username' => $username]);
+        $r = $stmt->fetch();
+        if ($r && $r['cnt'] == 0) {
+          break;
+        }
+        $i++;
+        $username = $baseUsername . $i;
+        // safety: after many attempts, append random suffix
+        if ($i > 50) {
+          $username = $baseUsername . '_' . bin2hex(random_bytes(4));
+          break;
+        }
+      }
+
+      if (empty($errors)) {
+        // Hash the password securely
+        $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+
+        // Optional: split fullname into first and last
+        $names = preg_split('/\s+/', $fullname, 2);
+        $first_name = $names[0] ?? null;
+        $last_name = $names[1] ?? null;
+
+        // Insert the new user
+        $insert = $pdo->prepare('INSERT INTO users (username, email, password, role, first_name, last_name, phone) VALUES (:username, :email, :password, :role, :first_name, :last_name, :phone)');
+        $insert->execute([
+          'username' => $username,
+          'email' => $email,
+          'password' => $passwordHash,
+          'role' => 'user',
+          'first_name' => $first_name,
+          'last_name' => $last_name,
+          'phone' => $phone,
+        ]);
+
+        // On success, redirect to login page with optional message
+        $_SESSION['flash_success'] = 'Account created successfully. Please sign in.';
+        header('Location: login.php');
+        exit;
+      }
+    } catch (Exception $e) {
+      // Log error in production; show generic message here
+      $errors[] = 'Registration failed: ' . $e->getMessage();
+    }
+  }
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -144,24 +254,34 @@
           <div class="col-md-6 auth-right">
             <h3 class="fw-bold mb-2">Create Account</h3>
             <p class="text-muted mb-4">Fill in your details to get started</p>
+            <?php if (!empty($errors)): ?>
+              <div class="alert alert-danger" role="alert">
+                <ul class="mb-0">
+                  <?php foreach ($errors as $err): ?>
+                    <li><?php echo htmlspecialchars($err); ?></li>
+                  <?php endforeach; ?>
+                </ul>
+              </div>
+            <?php endif; ?>
+
             <form action="register.php" method="post">
               <div class="row">
                 <div class="col-12 mb-3">
                   <label for="fullname" class="form-label">Full Name</label>
-                  <input id="fullname" name="fullname" type="text" class="form-control" placeholder="John Doe" required>
+                  <input id="fullname" name="fullname" type="text" class="form-control" placeholder="John Doe" required value="<?php echo htmlspecialchars($fullname); ?>">
                 </div>
                 <div class="col-12 mb-3">
                   <label for="email" class="form-label">Email</label>
                   <div class="input-group">
                     <span class="input-group-text" id="email-addon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
-                    <input id="email" name="email" type="email" class="form-control" placeholder="Enter email" aria-describedby="email-addon" required>
+                    <input id="email" name="email" type="email" class="form-control" placeholder="Enter email" aria-describedby="email-addon" required value="<?php echo htmlspecialchars($email); ?>">
                   </div>
                 </div>
                 <div class="col-12 mb-3">
                   <label for="phone" class="form-label">Phone</label>
                   <div class="input-group">
                     <span class="input-group-text" id="phone-addon" aria-hidden="true"><i class="bi bi-telephone"></i></span>
-                    <input id="phone" name="phone" type="text" class="form-control" placeholder="0917xxxxxxx" aria-describedby="phone-addon">
+                    <input id="phone" name="phone" type="text" class="form-control" placeholder="0917xxxxxxx" aria-describedby="phone-addon" value="<?php echo htmlspecialchars($phone); ?>">
                   </div>
                 </div>
                 <div class="col-12 mb-3">
